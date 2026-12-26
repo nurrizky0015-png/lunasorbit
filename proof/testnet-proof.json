@@ -1,0 +1,128 @@
+{
+  "app": "LunasOrbit",
+  "network": "stellar-testnet",
+  "generatedAt": "2026-12-26T03:33:49.822Z",
+  "invoice": "LNS-3V6MZP",
+  "amountXlm": 250,
+  "deliverableFingerprintSha256": "f44c6f61b39e555259d3546a46060daa8792079a504725e90b3c09de2d875784",
+  "escrow": "GDXNNFBYH4AWKH7FRNTZFL6RPZ6NOHZOP2A5I44BNOTGDHPEEXBJGEYB",
+  "parties": {
+    "client": "GAAKHWQAOEJ3DDEXBMFB4Y7W3264OAMFVRSZUM5Q4WVFUVH33I6QIWNB",
+    "freelancer": "GCZMIMGUU2F756G67GL4KPOZKL3PMCOJZVU5FAJMJRGYRHZHHVJLM7ZH",
+    "agent": "GA54KCXB4G4FN3A3P2ROB27O6A5PQADPM3PLY6DB3JHAGJ7TZWNCRZ5H"
+  },
+  "proof": [
+    {
+      "what": "Escrow funded (Friendbot)",
+      "hash": "dd28cf59877ed4613d83ac7d37423dbc140b3d7085f334bcab2f071b79412ebf",
+      "url": "https://stellar.expert/explorer/testnet/tx/dd28cf59877ed4613d83ac7d37423dbc140b3d7085f334bcab2f071b79412ebf"
+    },
+    {
+      "what": "Escrow locked 2-of-3 multisig, master weight 0",
+      "hash": "524c52d7403da24b877f97f2c47577e61c468c0ba228f3af2f9aea12e4758255",
+      "url": "https://stellar.expert/explorer/testnet/tx/524c52d7403da24b877f97f2c47577e61c468c0ba228f3af2f9aea12e4758255"
+    },
+    {
+      "what": "Client funded escrow 250 XLM (LNS-3V6MZP)",
+      "hash": "59be883cbe0172728ca4fd532c14f325027189a25cd24af23456b0e25fb78096",
+      "url": "https://stellar.expert/explorer/testnet/tx/59be883cbe0172728ca4fd532c14f325027189a25cd24af23456b0e25fb78096"
+    },
+    {
+      "what": "Single-signature clawback rejected by network",
+      "resultCodes": {
+        "transaction": "tx_bad_auth"
+      }
+    },
+    {
+      "what": "Freelancer anchored deliverable SHA-256 f44c6f61b39e5552…",
+      "hash": "45dfa4f374c043acbd0c8b8fa4c0ec5e3507611e9ffe7d88dab8e05a361b1249",
+      "url": "https://stellar.expert/explorer/testnet/tx/45dfa4f374c043acbd0c8b8fa4c0ec5e3507611e9ffe7d88dab8e05a361b1249"
+    },
+    {
+      "what": "Agent checks all pass",
+      "checks": [
+        {
+          "id": "funded",
+          "label": "Escrow funded at or above milestone amount",
+          "pass": true,
+          "detail": "250 / 250 XLM in escrow"
+        },
+        {
+          "id": "url",
+          "label": "Deliverable URL is well-formed",
+          "pass": true,
+          "detail": "https://example.com/deliverables/logo-pack-final.zip"
+        },
+        {
+          "id": "hash-format",
+          "label": "Fingerprint is a SHA-256 digest",
+          "pass": true,
+          "detail": "f44c6f61b39e5552…"
+        },
+        {
+          "id": "hash-match",
+          "label": "Fingerprint matches the submitted sample",
+          "pass": true,
+          "detail": "recomputed in browser"
+        },
+        {
+          "id": "deadline",
+          "label": "Submitted before the deadline",
+          "pass": true,
+          "detail": "26/12/2026, 03:33:35"
+        },
+        {
+          "id": "checklist",
+          "label": "Deliverable checklist complete",
+          "pass": true,
+          "detail": "3/3 items"
+        }
+      ]
+    },
+    {
+      "what": "Auto-release decision",
+      "decision": {
+        "action": "release",
+        "mode": "auto-release",
+        "reason": "Review window expired with agent checks passing — auto-release."
+      }
+    },
+    {
+      "what": "OrbitGuard blocked over-limit auto-release (no tx built)",
+      "guard": {
+        "allowed": false,
+        "violations": [
+          "Amount 600 XLM exceeds per-milestone limit 500 XLM.",
+          "Auto-release blocked above 300 XLM — human (client) approval required."
+        ]
+      }
+    },
+    {
+      "what": "OrbitGuard allowed milestone release",
+      "guard": {
+        "allowed": true,
+        "violations": []
+      },
+      "policy": {
+        "maxPerMilestoneXlm": 500,
+        "dailyLimitXlm": 1000,
+        "humanApprovalAboveXlm": 300,
+        "reviewWindowHours": 48
+      }
+    },
+    {
+      "what": "Auto-release: 250 XLM claimable by freelancer (agent+freelancer co-sign)",
+      "hash": "249fac1878897d1451bf2684cdba763b6e0d112038d8f6167ed69911e94f3c59",
+      "url": "https://stellar.expert/explorer/testnet/tx/249fac1878897d1451bf2684cdba763b6e0d112038d8f6167ed69911e94f3c59"
+    },
+    {
+      "what": "Claimable balance ID",
+      "id": "0000000022161f9158ea88708d1ec76a922b2989a022a55b3576af0c602f822cb53f8564"
+    },
+    {
+      "what": "Freelancer claimed 250 XLM — lunas",
+      "hash": "415c6bb5e33f0e433974ba2bd1a4034781cc89c497c66e98091835d4e0bb1153",
+      "url": "https://stellar.expert/explorer/testnet/tx/415c6bb5e33f0e433974ba2bd1a4034781cc89c497c66e98091835d4e0bb1153"
+    }
+  ]
+}
