@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LunasOrbit — Agent-guarded milestone escrow for freelancers on Stellar</title>
+<meta name="description" content="Freelance milestone escrow on Stellar: 2-of-3 multisig custody, SHA-256 deliverable anchoring, rule-based payment agent checks, claimable-balance payout with auto-release.">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='34' fill='none' stroke='%23ffb454' stroke-width='10'/><circle cx='50' cy='16' r='12' fill='%237c5cff'/></svg>">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#"><span class="orbit-dot" aria-hidden="true"></span>LunasOrbit</a>
+  <nav>
+    <a href="#app">Live demo</a>
+    <a href="#how">How it works</a>
+    <a href="#proof">Proof</a>
+  </nav>
+  <span class="badge-testnet">Stellar testnet only</span>
+</header>
+
+<main>
+  <section class="hero">
+    <p class="eyebrow">Lunas = paid in full, in Indonesian</p>
+    <h1>Freelancers get paid. Clients stay protected. Nobody holds the money.</h1>
+    <p class="lede">Indonesian freelancers know the pattern: deliver the files, then chase payment for
+    weeks — or demand full payment upfront and lose the client. Marketplaces solve trust by taking a
+    big cut. <strong>LunasOrbit</strong> escrows each milestone on Stellar instead: the client funds a
+    <strong>2-of-3 multisig escrow</strong> (client · payment agent · freelancer), the freelancer anchors a
+    <strong>SHA-256 fingerprint</strong> of the deliverable on-chain, a transparent rule-based agent verifies
+    the checklist, and the payout releases as a <strong>claimable balance</strong> — on client approval, or
+    automatically when the review window expires. Dispute? Funds hold, evidence stays public.</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="#app">Run the live testnet demo</a>
+      <a class="btn btn-ghost" href="#how">See the mechanism</a>
+    </div>
+    <ul class="hero-points">
+      <li>🔐 2-of-3 multisig escrow — master key weight 0</li>
+      <li>🧾 Deliverable fingerprint anchored in a Stellar memo hash</li>
+      <li>⏳ Auto-release when the client goes silent</li>
+    </ul>
+  </section>
+
+  <section id="app" class="panel">
+    <div class="panel-head">
+      <h2>Live milestone demo</h2>
+      <p>One click creates fresh Stellar <strong>testnet</strong> accounts (Client, Freelancer, Agent, Escrow),
+      funds them with Friendbot, and locks the escrow behind 2-of-3 multisig. Then walk the real flow:
+      fund → submit → agent check → release → claim. Demo keys live only in this tab's session storage.</p>
+    </div>
+
+    <form id="milestone-form" class="circle-form">
+      <label>Milestone title
+        <input id="f-title" value="Logo pack + brand sheet (final files)" maxlength="60" required>
+      </label>
+      <label>Amount (XLM testnet)
+        <input id="f-amount" type="number" value="250" min="1" max="10000" step="1" required>
+      </label>
+      <label>Review window (hours)
+        <input id="f-review" type="number" value="48" min="1" max="720" step="1" required>
+      </label>
+      <label>Deadline (days from now)
+        <input id="f-deadline" type="number" value="3" min="1" max="60" step="1" required>
+      </label>
+      <button id="btn-setup" class="btn btn-primary" type="submit">1 · Create escrow on testnet</button>
+      <p id="form-errors" class="errors" role="alert"></p>
+    </form>
+
+    <div id="dashboard" class="dashboard" hidden>
+      <div class="stats">
+        <div class="stat"><span>Invoice</span><strong id="s-invoice">—</strong></div>
+        <div class="stat"><span>Milestone</span><strong id="s-amount">—</strong></div>
+        <div class="stat"><span>Escrow funded</span><strong id="s-funded">—</strong></div>
+        <div class="stat"><span>Phase</span><strong id="s-phase">—</strong></div>
+        <div class="stat"><span>Deadline</span><strong id="s-deadline">—</strong></div>
+        <div class="stat"><span>Review window</span><strong id="s-review">—</strong></div>
+      </div>
+      <p class="escrow-line">Escrow <code id="escrow-key">—</code>
+        <a id="escrow-link" target="_blank" rel="noopener">view on Stellar Expert ↗</a>
+        · release needs <strong>2 of client/agent/freelancer</strong>, master key weight <strong>0</strong></p>
+
+      <div id="parties" class="members"></div>
+
+      <h3>OrbitGuard — payment-agent limits</h3>
+      <p class="escrow-line">The agent signer is fenced by policy. Releases that break a rule are
+      <strong>auto-blocked before any transaction is built</strong>. Recipient allowlist = the freelancer
+      account created above; review window comes from the milestone.</p>
+      <div class="circle-form">
+        <label>Max per milestone (XLM)
+          <input id="g-max" type="number" value="500" min="1" step="1">
+        </label>
+        <label>Daily release limit (XLM)
+          <input id="g-daily" type="number" value="1000" min="1" step="1">
+        </label>
+        <label>Human approval required above (XLM)
+          <input id="g-human" type="number" value="300" min="1" step="1">
+        </label>
+        <label>Released today (XLM)
+          <input id="g-spent" type="number" value="0" min="0" step="1">
+        </label>
+      </div>
+      <p id="guard-result" class="decision" hidden></p>
+
+      <h3>Deliverable</h3>
+      <div class="circle-form">
+        <label>Deliverable URL
+          <input id="d-url" value="https://example.com/deliverables/logo-pack-final.zip">
+        </label>
+        <label>Sample contents (fingerprinted in your browser)
+          <textarea id="d-sample" rows="2">logo-final.svg + brand-sheet.pdf + source-files.zip — Riski Design, milestone 1</textarea>
+        </label>
+      </div>
+      <p class="escrow-line">SHA-256 fingerprint: <code id="d-hash">—</code></p>
+      <div class="actions secondary">
+        <label class="toggle"><input type="checkbox" class="check-item" checked> Final files included</label>
+        <label class="toggle"><input type="checkbox" class="check-item" checked> Source files included</label>
+        <label class="toggle"><input type="checkbox" class="check-item" checked> Matches brief</label>
+      </div>
+
+      <div class="actions">
+        <button id="btn-fund" class="btn" disabled>2 · Client funds escrow</button>
+        <button id="btn-submit" class="btn" disabled>3 · Freelancer submits + anchors hash</button>
+        <button id="btn-check" class="btn" disabled>4 · Agent runs checks</button>
+        <button id="btn-approve" class="btn" disabled>5a · Client approves &amp; release</button>
+        <button id="btn-auto" class="btn" disabled>5b · Simulate window expiry → auto-release</button>
+        <button id="btn-claim" class="btn" disabled>6 · Freelancer claims payout</button>
+      </div>
+      <div class="actions secondary">
+        <label class="toggle"><input type="checkbox" id="dispute"> Open dispute (holds funds)</label>
+        <button id="btn-export" class="btn btn-ghost btn-small">Export proof JSON</button>
+        <button id="btn-reset" class="btn btn-ghost btn-small">Reset demo &amp; wipe keys</button>
+      </div>
+      <p id="decision" class="decision" hidden></p>
+      <ul id="checks" class="checks"></ul>
+      <p id="status" class="status" role="status"></p>
+    </div>
+  </section>
+
+  <section id="proof" class="panel">
+    <h2>Evidence timeline</h2>
+    <p>Created → funded → submitted → checked → released → claimed. Every on-chain step links to a real
+    Stellar testnet transaction you can verify.</p>
+    <ol id="timeline" class="timeline"><li class="empty">No milestone yet — create the escrow above.</li></ol>
+  </section>
+
+  <section id="how" class="panel">
+    <h2>How it works</h2>
+    <div class="cards">
+      <article>
+        <h3>1 · Escrow nobody owns</h3>
+        <p>One <code>setOptions</code> transaction makes client, agent and freelancer signers (weight 1),
+        sets thresholds to 2, and drops the master key to weight 0. The client can't claw funds back
+        alone; the freelancer can't grab them early; the agent can't run off with them.</p>
+      </article>
+      <article>
+        <h3>2 · Fingerprinted delivery</h3>
+        <p>The freelancer's browser computes the deliverable's SHA-256 and anchors it on Stellar as a
+        memo hash. Later file swaps are detectable: the fingerprint either matches or it doesn't.</p>
+      </article>
+      <article>
+        <h3>3 · Honest agent checks</h3>
+        <p>The payment agent is a transparent rule engine — funded amount, URL shape, fingerprint match,
+        deadline, checklist. No black-box “AI approved it”: every pass/fail shows its evidence.</p>
+      </article>
+      <article>
+        <h3>4 · Release, auto-release, or hold</h3>
+        <p>Client approval releases immediately. Silence past the review window auto-releases (agent +
+        freelancer co-sign). A dispute holds funds in escrow while the public timeline shows exactly
+        what happened. Payouts are claimable balances with a 7-day reclaim safety net.</p>
+      </article>
+    </div>
+    <p class="safety">⚠️ Safety: <strong>Stellar testnet</strong> demo with throwaway browser keys.
+    Never paste a real secret key here or use mainnet funds with demo code. In production the agent
+    signer would run in isolated infrastructure and amounts would be stablecoin-denominated.</p>
+  </section>
+</main>
+
+<footer><p>LunasOrbit · built for Stellar Hacks: Full Orbit · testnet demo, not financial advice.</p></footer>
+
+<script src="vendor/stellar-sdk.min.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
